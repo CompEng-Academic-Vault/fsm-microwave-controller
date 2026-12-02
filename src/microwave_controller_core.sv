@@ -171,9 +171,9 @@ module microwave_controller_core #(
     always_comb begin
         unique case (pwr_level)
             2'b00:   pwm_threshold = '0;
-            2'b01:   pwm_threshold = (PWM_PERIOD * 1) / 4;
-            2'b10:   pwm_threshold = (PWM_PERIOD * 2) / 4;
-            2'b11:   pwm_threshold = PWM_PERIOD;
+            2'b01:   pwm_threshold = 3'((PWM_PERIOD * 1) / 4);
+            2'b10:   pwm_threshold = 3'((PWM_PERIOD * 2) / 4);
+            2'b11:   pwm_threshold = 3'(PWM_PERIOD);
             default: pwm_threshold = '0;
         endcase
         pwm_wave = ({1'b0, pwm_cnt_q} < pwm_threshold) ? 1'b1 : 1'b0;
