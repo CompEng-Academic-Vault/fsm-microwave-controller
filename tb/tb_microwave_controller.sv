@@ -1,10 +1,9 @@
-
 `timescale 1ns / 1ps
 
 module tb_microwave_controller;
 
     localparam int unsigned CLK_HALF_PERIOD  = 20; // 25 MHz -> periode 40 ns (half = 20 ns)
-    localparam int unsigned TICK_CYCLES      = 4;  // Dipercepat untuk simulasi cepat
+    localparam int unsigned TICK_CYCLES      = 2;  // Dipercepat untuk simulasi cepat
     localparam int unsigned DEFAULT_DURATION = 4;  // 4 tick durasi masak uji
     localparam int unsigned PWM_PERIOD       = 4;  // 0, 1, 2, 4 -> 0%, 25%, 50%, 100%
 
@@ -54,7 +53,7 @@ module tb_microwave_controller;
 
     // Rekam waveform ke file .vcd
     initial begin
-        $dumpfile("tb/microwave_controller.vcd");
+        $dumpfile("dump.vcd");
         $dumpvars(0, tb_microwave_controller);
     end
 
@@ -132,7 +131,7 @@ module tb_microwave_controller;
             $sformatf("state=%0d turn=%b pwm=%b", state_out, turntable_en, heat_pwm)
         );
 
-        // Jalankan 1 tick durasi (TICK_CYCLES siklus) saat COOKING
+        // Jalankan 1 tick durasi (TICK_CYCLES siklus) saat COOKING -> masih COOKING (state=2)
         step_cycles(TICK_CYCLES);
         check_cond(
             "TC6_COOKING_Active_Tick",
@@ -140,7 +139,7 @@ module tb_microwave_controller;
             $sformatf("state=%0d turn=%b pwm=%b", state_out, turntable_en, heat_pwm)
         );
 
-        // Buka pintu saat COOKING -> wajib paksa masuk PAUSED & matikan heat_pwm + turntable_en
+        // Buka pintu saat COOKING -> wajib paksa masuk PAUSED (state=3) & matikan heat_pwm
         door_open = 1'b1;
         step_cycles(1);
         check_cond(
@@ -149,7 +148,7 @@ module tb_microwave_controller;
             $sformatf("state=%0d pwm=%b turn=%b", state_out, heat_pwm, turntable_en)
         );
 
-        // Tutup pintu, lalu tekan pause_btn saat PAUSED -> batalkan ke IDLE
+        // Tutup pintu, lalu tekan pause_btn saat PAUSED -> batalkan ke IDLE (state=0)
         door_open = 1'b0;
         pause_btn = 1'b1;
         step_cycles(1);
@@ -160,12 +159,13 @@ module tb_microwave_controller;
             $sformatf("state=%0d pwm=%b", state_out, heat_pwm)
         );
 
-        // Set daya lagi -> READY_SET -> COOKING -> uji pause_btn saat COOKING
-        pwr_level = 2'b11; // 100%
+        // Set daya lagi -> READY_SET -> COOKING -> uji pause_btn saat COOKING (state=3)
+        pwr_level = 2'b11;
         step_cycles(1);
         start_btn = 1'b1;
         step_cycles(1);
         start_btn = 1'b0;
+        step_cycles(1);
         pause_btn = 1'b1;
         step_cycles(1);
         pause_btn = 1'b0;
@@ -175,17 +175,11 @@ module tb_microwave_controller;
             $sformatf("state=%0d pwm=%b turn=%b", state_out, heat_pwm, turntable_en)
         );
 
-        // Lanjutkan dari PAUSED -> COOKING dan biarkan timer habis hingga DONE
+        // Lanjutkan dari PAUSED -> COOKING dan tunggu sampai timer habis ke DONE (state=4)
         start_btn = 1'b1;
         step_cycles(1);
         start_btn = 1'b0;
-
-        // Tunggu sisa tick sampai timer mencapai 0 dan masuk ST_DONE
-        repeat (DEFAULT_DURATION * TICK_CYCLES + 2) begin
-            @(posedge clk);
-            #1;
-            if (state_out == ST_DONE) break;
-        end
+        step_cycles(DEFAULT_DURATION * TICK_CYCLES + 2);
 
         check_cond(
             "TC10_Timer_Expired_To_DONE",
