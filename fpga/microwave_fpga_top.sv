@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module microwave_fpga_top #(
-    // Sesuaikan dengan clock board / tick yang diinginkan saat sintesis FPGA
+    // Baseline 25 MHz (40 ns): 25_000_000 siklus = 1 detik per tick
     parameter int unsigned TICK_CYCLES      = 25_000_000,
     parameter int unsigned DEFAULT_DURATION = 10,
     parameter int unsigned PWM_PERIOD       = 4
@@ -18,11 +18,11 @@ module microwave_fpga_top #(
     output logic [2:0] led_state
 );
 
-    // Sinkronisasi sederhana input asinkron dari tombol/sakelar board
-    logic rst_sync1, rst_sync2;
-    logic door_sync1, door_sync2;
-    logic start_sync1, start_sync2;
-    logic pause_sync1, pause_sync2;
+    // 2-stage synchronizer untuk input asinkron dari board (sesuaikan polaritas jika active-low)
+    logic       rst_sync1, rst_sync2;
+    logic       door_sync1, door_sync2;
+    logic       start_sync1, start_sync2;
+    logic       pause_sync1, pause_sync2;
     logic [1:0] pwr_sync1, pwr_sync2;
 
     always_ff @(posedge board_clk) begin
@@ -60,4 +60,3 @@ module microwave_fpga_top #(
     );
 
 endmodule
-
