@@ -61,10 +61,11 @@ module microwave_controller_core #(
 
         unique case (state_q)
             ST_IDLE: begin
-                clr_timer = 1'b1;
                 if (pwr_level != 2'b00) begin
                     load_timer = 1'b1;
                     next_state = ST_READY_SET;
+                end else begin
+                    clr_timer = 1'b1;
                 end
             end
 
