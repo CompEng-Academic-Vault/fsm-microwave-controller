@@ -38,22 +38,39 @@ Repositori ini berisi perancangan, verifikasi fungsional, dan implementasi alur 
 
 ```text
 fsm-microwave-controller/
-├── src/
-│   └── microwave_controller_core.sv   # Logika inti FSM, timer, PWM, dan door safety interlock (portabel)
-├── tb/
-│   ├── golden_model.py                # Model acuan perilaku sistem di Python
-│   ├── tb_microwave_controller.sv     # Self-checking testbench (11 skenario uji: PASS=11 | FAIL=0)
-│   ├── dump.vcd                       # Rekaman gelombang sinyal (waveform) hasil simulasi
-│   └── README.md                      # Catatan verifikasi & hasil pengujian simulasi
+├── docs/
+│   ├── diagrams/
+│   │   ├── .gitkeep
+│   │   └── microwave_controller_core.png     # Visualisasi layout fisik GDSII di KLayout
+│   ├── report/
+│   │   ├── .gitkeep
+│   │   ├── fpga_vs_asic_table.md             # Tabel perbandingan FPGA vs. ASIC
+│   │   └── librelane_log_analysis.md         # Analisis log PPA, timing, DRC, dan LVS
+│   ├── Panduan Setup Environment & LibreLane...  # Panduan setup environment & alur LibreLane
+│   ├── architecture-and-fsm.md               # Dokumentasi arsitektur & FSM
+│   ├── design-specification.md               # Spesifikasi desain sistem
+│   ├── spec_baseline.md                      # Baseline spesifikasi proyek
+│   └── team-roles-and-workflow.md            # Pembagian peran tim & alur kerja
 ├── fpga/
-│   ├── microwave_fpga_top.sv          # Wrapper top-level khusus FPGA (sinkronisasi port & clock divider)
-│   ├── constraints_template.xdc       # Template timing constraint (25 MHz / 40 ns) & kerangka pin
-│   ├── basys3.xdc                     # Pemetaan pin & timing constraint baseline untuk Basys 3
-│   ├── README.md                      # Panduan/catatan implementasi FPGA
-│   └── reports/                       # [Kosong/siap diisi] Laporan resource (LUT/FF/I/O), Fmax & bukti demo
+│   ├── reports/
+│   │   └── .gitkeep                          # Direktori laporan sintesis/implementasi Vivado
+│   ├── README.md                             # Panduan implementasi FPGA
+│   ├── basys3.xdc                            # Pemetaan pin I/O & constraint clock Basys 3
+│   ├── constraints_template.xdc              # Template constraint clock 25 MHz (40 ns)
+│   └── vendor_wrapper.sv                     # Wrapper top-level khusus FPGA Basys 3
 ├── librelane/
-│   ├── config.json                    # [Kosong/siap diisi] Konfigurasi flow RTL-to-GDSII (Open PDK)
-│   └── logs/                          # [Kosong/siap diisi] Log & ringkasan Yosys, OpenSTA, OpenROAD, DRC/LVS
-└── docs/
-    ├── diagrams/                      # [Kosong/siap diisi] Diagram blok, state diagram FSM & tabel antarmuka
-    └── report/                        # [Kosong/siap diisi] Draf/laporan akhir (min. 30 hal) & perbandingan FPGA vs ASIC
+│   ├── logs/
+│   │   ├── .gitkeep
+│   │   ├── drc.magic.rpt                     # Laporan signoff Magic DRC (0 error)
+│   │   ├── lvs.netgen.rpt                    # Laporan signoff Netgen LVS (match uniquely)
+│   │   └── metrics.csv                       # Metrik akhir PPA, timing, routing, & signoff
+│   └── config.json                           # Konfigurasi aliran RTL-to-GDSII LibreLane
+├── src/
+│   └── microwave_controller_core.sv          # Modul inti RTL portabel (FSM, timer, PWM, interlock)
+├── tb/
+│   ├── README.md                             # Panduan verifikasi dan catatan hasil simulasi
+│   ├── golden_model.py                       # Model acuan perilaku (golden model) Python
+│   ├── tb_microwave_controller.sv            # Self-checking testbench SystemVerilog (11 skenario)
+│   └── waveforms.vcd                         # Berkas gelombang (waveform) hasil simulasi
+├── .gitignore
+└── README.md
