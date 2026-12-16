@@ -1,0 +1,70 @@
+# Panduan Live Demo — Log Analysis & Signoff (LibreLane)
+
+**Persiapan Sebelum Mulai (Buka 3 Tab Berurutan di VS Code / GitHub):**
+1. `librelane/logs/metrics.csv`
+2. `librelane/logs/drc.magic.rpt`
+3. `librelane/logs/lvs.netgen.rpt`
+
+---
+
+## 1. Yosys & LVS (Komponen & Flip-Flop)
+
+* **File:** `metrics.csv`
+* **Tunjuk / `Ctrl+F`:**
+  * `design__instance__count__stdcell` → **`269`**
+  * `design__instance__count__class:sequential_cell` → **`35`**
+
+**Ucapan:**
+> "Oke, sekarang saya akan menjelaskan hasil *log analysis* dari alur LibreLane kami. Pertama, dari tahap sintesis **Yosys dan LVS**, kode RTL kami berhasil diterjemahkan menjadi **269 *standard cell* aktif**, yang di dalamnya terdapat **35 *flip-flop*** sebagai penyimpan *state* FSM dan *timer*."
+
+---
+
+## 2. OpenSTA (Analisis Timing Multi-Corner)
+
+* **File:** `metrics.csv`
+* **Tunjuk / `Ctrl+F`:**
+  * `timing__setup_vio__count` → **`0`**
+  * `timing__hold_vio__count` → **`0`**
+  * `timing__setup__ws` → **`20.2593...`**
+  * `timing__hold__ws` → **`0.1073...`**
+  * `design__max_slew_violation__count` → **`11`**
+
+**Ucapan:**
+> "Nah, setelah komponennya terbentuk, kami cek apakah kecepatannya kuat jalan di target 25 MHz lewat **OpenSTA**. Hasilnya aman banget: ada **0 pelanggaran *setup*** dan **0 pelanggaran *hold***. Sisa margin waktunya juga lega, *worst setup slack* di **20,26 nanodetik** dan *hold slack* di **0,11 nanodetik**. Cuma memang ada satu catatan evaluasi, yaitu **11 pelanggaran *max-slew*** yang muncul khusus di *corner* paling ekstrem, artinya transisi sinyalnya sedikit melambat di kondisi panas dan tegangan rendah."
+
+---
+
+## 3. OpenROAD Floorplan & Placement (Ukuran & Utilisasi)
+
+* **File:** `metrics.csv`
+* **Tunjuk / `Ctrl+F`:**
+  * `design__die__area` → **`5914.14`**
+  * `design__core__area` → **`3605.96`**
+  * `design__instance__utilization` → **`0.697085`**
+
+**Ucapan:**
+> "Kecepatannya sudah aman, terus seberapa besar ukuran fisiknya? Di **OpenROAD Floorplan dan Placement**, desain ini menghasilkan luas *die* total **5.914,14 mikrometer persegi** dengan area inti atau *core* seluas **3.605,96 mikrometer persegi**. Tingkat utilisasi selnya ada di **69,71%**—jadi penataannya cukup padat, tapi masih menyisakan ruang yang pas untuk jalur *routing*."
+
+---
+
+## 4. OpenROAD Power (Konsumsi Daya)
+
+* **File:** `metrics.csv`
+* **Tunjuk / `Ctrl+F`:**
+  * `power__total` → **`0.0001019...`**
+  * `power__internal__total` → **`0.0000764...`**
+  * `power__switching__total` → **`0.0000254...`**
+  * `power__leakage__total` → **`4.293...E-9`**
+
+**Ucapan:**
+> "Terakhir, soal konsumsi listriknya di **OpenROAD Power**. Total daya chip ini sangat rendah, cuma sekitar **0,1019 miliwatt**. Sebagian besar berasal dari *internal power* sebesar **74,99%** dan *switching power* **25%**, sedangkan *leakage* atau daya bocornya hampir nol di angka **0,0042%**. Jadi secara keseluruhan, dari sisi kecepatan, area, dan daya, desain kami sudah efisien."
+
+---
+
+## 5. Penutup Signoff Fisik (DRC & LVS)
+
+* **File 1:** `drc.magic.rpt` → Tunjuk **`[INFO] COUNT: 0`**
+* **File 2:** `lvs.netgen.rpt` *(scroll ke paling bawah)* → Tunjuk **`Final result: Circuits match uniquely.`**
+
+**Ucapan:**
+> "Dan sebagai bukti *signoff* fisiknya, di `drc.magic.rpt` tercatat **0 error**, serta di `lvs.netgen.rpt` *netlist*-nya ***match uniquely***."
